@@ -59,7 +59,17 @@ class StatementRules:
     # R17: <Assign> ::= <Identifier> = <Expression> ;
     def assign(self):
         self.print_rule("<Assign> -> <Identifier> = <Expression> ;")
+
+        # Save the identifier here
+        identifier = self._lexeme()
         self.match("identifier")
+
+        # Check if the identifier was declared here
+        if not self.symbol_table.lookup_symbol(identifier):
+            raise SyntaxError(
+                f"Identifier '{identifier}' used before declaration"
+            )
+        
         self.match("=")
         self.expression()  # R25
         self.match(";")

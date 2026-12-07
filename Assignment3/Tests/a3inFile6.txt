@@ -1,0 +1,16 @@
+! Test 6: Multiple declarations and types !
+
+@
+integer x, y, z;
+boolean flag, status;
+integer total;
+@
+
+x = 10;
+y = 20;
+z = x + y;
+flag = true;
+status = false;
+total = z + 5;
+
+put(total);

@@ -54,9 +54,10 @@ class SymbolTable:
             )
 
     # Print all identifiers in the symbol table
-    def print_symbol_table(self):
-        print("\nSymbol Table")
-        print(f"{'Identifier':<15}{'Memory Location':<20}{'Type'}")
+    def print_symbol_table(self, output_file=None):
+        print("\nSymbol Table", file=output_file)
+        print(f"{'Identifier':<15}{'Memory Location':<20}{'Type'}", file=output_file)
 
         for identifier, info in self.symbols.items():
-            print(f"{identifier:<15}{info['address']:<20}{info['type']}")
+            print(f"{identifier:<15}{info['address']:<20}{info['type']}",
+                file=output_file)

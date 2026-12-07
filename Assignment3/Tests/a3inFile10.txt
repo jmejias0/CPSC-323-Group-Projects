@@ -1,0 +1,8 @@
+! Test 10: Undeclared identifier in Get !
+
+@
+integer x;
+@
+
+get(x, y);
+put(x);

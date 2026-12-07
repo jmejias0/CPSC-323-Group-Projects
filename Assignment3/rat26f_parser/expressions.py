@@ -58,6 +58,13 @@ class ExpressionRules:
 
         if token_type == "identifier":
             self.print_rule("<Primary> -> <Identifier>")
+
+            # Check if the identifier was declared
+            if not self.symbol_table.lookup_symbol(lexeme):
+                raise SyntaxError(
+                    f"Identifier '{lexeme}' used before declaration."
+                )
+
             self.match("identifier")
 
         elif token_type == "integer":

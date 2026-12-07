@@ -14,10 +14,12 @@ class DefinitionRules:
         if token is not None and token[1] == "integer":
             self.print_rule("<Qualifier> -> integer")
             self.match("integer")
+            return "integer"
 
         elif token is not None and token[1] == "boolean":
             self.print_rule("<Qualifier> -> boolean")
             self.match("boolean")
+            return "boolean"
 
         else:
             raise SyntaxError(
@@ -54,16 +56,27 @@ class DefinitionRules:
         self.print_rule(
             "<Declaration> -> <Qualifier> <IDs>"
         )
-        self.qualifier()  # R8
-        self.ids()        # R13
+        data_type = self.qualifier()  # R8
+        self.ids(data_type)        # R13
 
     # R13: <IDs> ::= <Identifier> <IDs Prime>
-    def ids(self):
+    def ids(self, data_type=None):
         self.print_rule(
             "<IDs> -> <Identifier> <IDs Prime>"
         )
+
+        identifier = self._lexeme()
         self.match("identifier")
-        self.ids_prime()  # R34
+
+        if data_type is not None:
+            self.symbol_table.insert_symbol(identifier, data_type)
+        else:
+            if not self.symbol_table.lookup_symbol(identifier):
+                raise SyntaxError(
+                    f"Identifier '{identifier}' has not been declared."
+                )
+
+        self.ids_prime(data_type)  # R34
 
     # R33: <Declaration List Prime> ::= <Declaration List> | <Empty>
     def declaration_list_prime(self):
@@ -81,11 +94,11 @@ class DefinitionRules:
             self.empty()  # R29
 
     # R34: <IDs Prime> ::= , <IDs> | <Empty>
-    def ids_prime(self):
+    def ids_prime(self, data_type=None):
         if self._lexeme() == ",":
             self.print_rule("<IDs Prime> -> , <IDs>")
             self.match(",")
-            self.ids()  # R13
+            self.ids(data_type)  # R13
 
         else:
             self.print_rule("<IDs Prime> -> <Empty>")

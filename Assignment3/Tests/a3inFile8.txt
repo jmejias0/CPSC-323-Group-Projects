@@ -1,0 +1,8 @@
+! Test 8: Undeclared identifier in assignment !
+
+@
+integer x;
+@
+
+y = 10;
+put(x);

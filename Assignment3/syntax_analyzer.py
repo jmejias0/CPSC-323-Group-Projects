@@ -179,6 +179,13 @@ def main():
             parser.parse_rat26f()
             output_file.write("\nParsing complete: the program is syntactically correct.\n")
             print("Parsing complete: no syntax errors.")
+
+            # Print symbol table to terminal
+            parser.symbol_table.print_symbol_table()
+
+            # Print symbol table to output file
+            parser.symbol_table.print_symbol_table(output_file)
+
         except SyntaxError as error:
             token = parser.current_token()
             message = (

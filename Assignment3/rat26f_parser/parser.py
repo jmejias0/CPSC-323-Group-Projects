@@ -7,6 +7,7 @@
 from .definitions import DefinitionRules
 from .expressions import ExpressionRules
 from .statement import StatementRules
+from .symbol_table import SymbolTable
 
 
 class Parser(DefinitionRules, ExpressionRules, StatementRules):
@@ -20,6 +21,9 @@ class Parser(DefinitionRules, ExpressionRules, StatementRules):
 
         # Enable or disable production rule printing
         self.show_rules = True
+
+        # Initialize the symbol table
+        self.symbol_table = SymbolTable()
 
     def current_token(self):
         # Return None if we reach the end of the tokens

@@ -1,0 +1,8 @@
+! Test 9: Undeclared identifier in expression !
+
+@
+integer x;
+@
+
+x = y + 5;
+put(x);

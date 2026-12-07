@@ -1,0 +1,9 @@
+! Test 7: Duplicate declaration !
+
+@
+integer x, y;
+boolean x;
+@
+
+x = 10;
+put(x);
