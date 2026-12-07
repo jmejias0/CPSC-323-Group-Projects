@@ -1,0 +1,7 @@
+! Test 2: Real declaration !
+
+@
+real x;
+@
+x = 5;
+put(x);

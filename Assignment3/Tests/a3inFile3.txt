@@ -1,0 +1,7 @@
+! Test 3: Real number !
+
+@
+integer x;
+@
+x = 3.14;
+put(x);

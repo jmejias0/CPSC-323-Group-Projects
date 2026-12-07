@@ -1,0 +1,11 @@
+! Test 4: Function definition !
+
+function calculate() {
+    return 5;
+}
+
+@
+integer x;
+@
+x = 5;
+put(x);

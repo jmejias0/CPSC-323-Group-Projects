@@ -1,0 +1,6 @@
+! Test 5: Return statement !
+
+@
+integer x;
+@
+return x;
