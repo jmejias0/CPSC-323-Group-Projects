@@ -1,0 +1,7 @@
+! valid: integer and boolean conditions !
+@
+integer x, y;
+boolean flag;
+@
+while (x + 1 >= y * 2) x = x;
+if (flag == false) y = 1; fi

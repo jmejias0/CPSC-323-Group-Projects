@@ -1,0 +1,6 @@
+! ERROR: x = flag + 1 (no arithmetic on booleans) !
+@
+integer x, y;
+boolean flag;
+@
+x = flag + 1;

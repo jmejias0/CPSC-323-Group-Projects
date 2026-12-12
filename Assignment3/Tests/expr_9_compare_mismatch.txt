@@ -1,0 +1,6 @@
+! ERROR: comparing integer with boolean !
+@
+integer x, y;
+boolean flag;
+@
+while (x < flag) x = x;

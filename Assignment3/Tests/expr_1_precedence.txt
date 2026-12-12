@@ -1,0 +1,6 @@
+! valid: 2 + 3 * 4 !
+@
+integer x, y;
+boolean flag;
+@
+x = 2 + 3 * 4;

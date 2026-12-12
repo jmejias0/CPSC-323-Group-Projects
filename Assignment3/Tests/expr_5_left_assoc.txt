@@ -1,0 +1,7 @@
+! valid: left associativity, 10 - 4 - 3 and 8 / 2 * 3 !
+@
+integer x, y;
+boolean flag;
+@
+x = 10 - 4 - 3;
+y = 8 / 2 * 3;

@@ -1,0 +1,6 @@
+! ERROR: < on booleans !
+@
+integer x, y;
+boolean flag;
+@
+if (flag < true) x = 1; fi

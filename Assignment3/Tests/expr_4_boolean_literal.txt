@@ -1,0 +1,6 @@
+! valid: flag = true !
+@
+integer x, y;
+boolean flag;
+@
+flag = true;

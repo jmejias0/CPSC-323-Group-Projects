@@ -1,0 +1,6 @@
+! valid: -5 !
+@
+integer x, y;
+boolean flag;
+@
+x = -5;

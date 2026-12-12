@@ -1,0 +1,6 @@
+! ERROR: undeclared identifier in expression !
+@
+integer x, y;
+boolean flag;
+@
+x = z + 1;
