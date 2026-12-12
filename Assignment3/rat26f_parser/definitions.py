@@ -61,20 +61,34 @@ class DefinitionRules:
 
     # R13: <IDs> ::= <Identifier> <IDs Prime>
     def ids(self, data_type=None):
-        self.print_rule(
-            "<IDs> -> <Identifier> <IDs Prime>"
-        )
+
+        self.print_rule("<IDs> -> <Identifier> <IDs Prime>")
 
         identifier = self._lexeme()
+
         self.match("identifier")
 
+        # Declaration mode
         if data_type is not None:
-            self.symbol_table.insert_symbol(identifier, data_type)
+
+            self.symbol_table.insert_symbol(
+                identifier,
+                data_type
+            )
+
+        # Input mode
         else:
+
             if not self.symbol_table.lookup_symbol(identifier):
                 raise SyntaxError(
                     f"Identifier '{identifier}' has not been declared."
                 )
+
+            address = self.symbol_table.get_address(identifier)
+
+            # Read input and store it in memory
+            self.instructions.emit("STDIN")
+            self.instructions.emit("POPM", address)
 
         self.ids_prime(data_type)  # R34
 
@@ -95,11 +109,17 @@ class DefinitionRules:
 
     # R34: <IDs Prime> ::= , <IDs> | <Empty>
     def ids_prime(self, data_type=None):
+
         if self._lexeme() == ",":
+
             self.print_rule("<IDs Prime> -> , <IDs>")
+
             self.match(",")
+
             self.ids(data_type)  # R13
 
         else:
+
             self.print_rule("<IDs Prime> -> <Empty>")
+
             self.empty()  # R29

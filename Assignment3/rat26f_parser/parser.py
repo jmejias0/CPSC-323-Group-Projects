@@ -8,22 +8,20 @@ from .definitions import DefinitionRules
 from .expressions import ExpressionRules
 from .statement import StatementRules
 from .symbol_table import SymbolTable
-
+from .instruction_table import InstructionTable
 
 class Parser(DefinitionRules, ExpressionRules, StatementRules):
 
     def __init__(self, tokens):
-        # List of tokens received from the lexer
         self.tokens = tokens
-
-        # Current position in the token list
         self.position = 0
-
-        # Enable or disable production rule printing
         self.show_rules = True
 
-        # Initialize the symbol table
+        # Initialize the Symbol Table
         self.symbol_table = SymbolTable()
+
+        # Initialize the Instruction Table
+        self.instructions = InstructionTable()
 
     def current_token(self):
         # Return None if we reach the end of the tokens
@@ -75,8 +73,7 @@ class Parser(DefinitionRules, ExpressionRules, StatementRules):
     # First Rule #R1 of RAT26F is <Rat26F>
     def parse_rat26f(self):
         self.print_rule(
-            "<Rat26F> -> <Opt Function Definitions> @ "
-            "<Opt Declaration List> @ <Statement List>"
+            "<Rat26F> -> @ <Opt Declaration List> @ <Statement List>"
         )
 
         # self.opt_function_definitions()  # R2

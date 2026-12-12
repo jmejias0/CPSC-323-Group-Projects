@@ -1,0 +1,13 @@
+@
+integer x;
+@
+x = 0;
+while (x < 5) {
+    if (x == 2)
+        put(x);
+    else
+        put(0);
+    fi
+    x = x + 1;
+}
+put(x);

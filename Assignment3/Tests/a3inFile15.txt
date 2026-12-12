@@ -1,0 +1,10 @@
+@
+integer x, y;
+@
+x = 10;
+y = 5;
+if (x > y)
+    put(x);
+else
+    put(y);
+fi

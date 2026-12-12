@@ -177,8 +177,17 @@ def main():
         parser = OutputParser(tokens, lines, output_file)
         try:
             parser.parse_rat26f()
-            output_file.write("\nParsing complete: the program is syntactically correct.\n")
+
+            output_file.write(
+                "\nParsing complete: the program is syntactically correct.\n"
+            )
             print("Parsing complete: no syntax errors.")
+
+            # Print assembly code to terminal
+            parser.instructions.print_instructions()
+
+            # Print assembly code to output file
+            parser.instructions.print_instructions(output_file)
 
             # Print symbol table to terminal
             parser.symbol_table.print_symbol_table()

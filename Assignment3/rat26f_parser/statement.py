@@ -60,47 +60,86 @@ class StatementRules:
     def assign(self):
         self.print_rule("<Assign> -> <Identifier> = <Expression> ;")
 
-        # Save the identifier here
         identifier = self._lexeme()
-        self.match("identifier")
 
-        # Check if the identifier was declared here
+        # Check if the identifier was declared
         if not self.symbol_table.lookup_symbol(identifier):
             raise SyntaxError(
-                f"Identifier '{identifier}' used before declaration"
+                f"Identifier '{identifier}' used before declaration."
             )
-        
+
+        self.match("identifier")
+
+        identifier_type = self.symbol_table.get_type(identifier)
+        address = self.symbol_table.get_address(identifier)
+
         self.match("=")
-        self.expression()  # R25
+
+        # Evaluate the expression and obtain its data type
+        expression_type = self.expression()  # R25
+
+        # Check that both data types match
+        if identifier_type != expression_type:
+            raise SyntaxError(
+                f"Type mismatch: cannot assign {expression_type} "
+                f"to {identifier_type} variable '{identifier}'."
+            )
+
         self.match(";")
 
-    # R18: <If> ::= if ( <Condition> ) <Statement> <If Prime>
+        # Store the result in memory
+        self.instructions.emit("POPM", address)
+
+   # R18: <If> ::= if ( <Condition> ) <Statement> <If Prime>
     def if_statement(self):
         self.print_rule(
             "<If> -> if ( <Condition> ) <Statement> <If Prime>"
         )
+
         self.match("if")
         self.match("(")
+
         self.condition()  # R23
+
         self.match(")")
+
+        # Jump if the condition is false
+        jump_address = self.instructions.emit("JUMPZ")
+        self.instructions.push_jump(jump_address)
+
+        # Generate instructions for the if body
         self.statement()  # R15
+
         self.if_prime()   # R39
 
-    # R20: <Print> ::= put ( <Expression> ) ;
+   # R20: <Print> ::= put ( <Expression> ) ;
     def print_statement(self):
-        self.print_rule("<Print> -> put ( <Expression> ) ;")
+        self.print_rule(
+            "<Print> -> put ( <Expression> ) ;"
+        )
+
         self.match("put")
         self.match("(")
+
         self.expression()  # R25
+
         self.match(")")
         self.match(";")
 
+        # Display the result
+        self.instructions.emit("STDOUT")
+
     # R21: <Scan> ::= get ( <IDs> ) ;
     def scan_statement(self):
-        self.print_rule("<Scan> -> get ( <IDs> ) ;")
+        self.print_rule(
+            "<Scan> -> get ( <IDs> ) ;"
+        )
+
         self.match("get")
         self.match("(")
+
         self.ids()  # R13
+
         self.match(")")
         self.match(";")
 
@@ -109,11 +148,34 @@ class StatementRules:
         self.print_rule(
             "<While> -> while ( <Condition> ) <Statement>"
         )
+
         self.match("while")
+
+        # Save the starting address of the loop
+        loop_address = self.instructions.emit("LABEL")
+
         self.match("(")
         self.condition()  # R23
         self.match(")")
+
+        # Generate a conditional jump to exit the loop
+        exit_jump = self.instructions.emit("JUMPZ")
+        self.instructions.push_jump(exit_jump)
+
+        # Process the body of the while loop
         self.statement()  # R15
+
+        # Jump back to the beginning of the loop
+        self.instructions.emit("JUMP", loop_address)
+
+        # Retrieve the conditional jump address
+        exit_jump = self.instructions.pop_jump()
+
+        # Backpatch the jump to the instruction after the loop
+        self.instructions.backpatch(
+            exit_jump,
+            self.instructions.next_address()
+        )
 
     # R35: <Statement List Prime> ::= <Statement List> | <Empty>
     def statement_list_prime(self):
@@ -133,21 +195,53 @@ class StatementRules:
 
     # R39: <If Prime> ::= fi | else <Statement> fi
     def if_prime(self):
-        lexeme = self._lexeme()
 
-        if lexeme == "fi":
+        if self._lexeme() == "fi":
+
             self.print_rule("<If Prime> -> fi")
             self.match("fi")
 
-        elif lexeme == "else":
-            self.print_rule(
-                "<If Prime> -> else <Statement> fi"
+            # Patch the false jump to the next instruction
+            jump_address = self.instructions.pop_jump()
+
+            self.instructions.backpatch(
+                jump_address,
+                self.instructions.next_address()
             )
+
+        elif self._lexeme() == "else":
+
+            self.print_rule("<If Prime> -> else <Statement> fi")
+
             self.match("else")
+
+            # Jump over the else body when the condition is true
+            end_jump = self.instructions.emit("JUMP")
+
+            # Patch the original false jump to the else body
+            false_jump = self.instructions.pop_jump()
+
+            self.instructions.backpatch(
+                false_jump,
+                self.instructions.next_address()
+            )
+
+            self.instructions.push_jump(end_jump)
+
+            # Generate instructions for the else body
             self.statement()  # R15
+
             self.match("fi")
+
+            # Patch the jump to the end of the if-else
+            end_jump = self.instructions.pop_jump()
+
+            self.instructions.backpatch(
+                end_jump,
+                self.instructions.next_address()
+            )
 
         else:
             raise SyntaxError(
-                f"Expected fi or else, but found {lexeme}"
+                f"Expected 'else' or 'fi', but found {self._lexeme()}"
             )
